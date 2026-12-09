@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="color-scheme" content="dark">
+<style>html{color-scheme:dark}</style>
+<title>素材线</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:#07080b;color:#e9ecef;
+  font:15px/1.55 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  display:grid;place-items:center;overflow:hidden;
+}
+/* 录制模式：不显示鼠标指针 */
+body.rec{cursor:none}
+
+.app{
+  position:relative;width:100%;max-width:430px;height:100vh;max-height:920px;
+  background:#0a0b0f;display:flex;flex-direction:column;overflow:hidden;
+}
+@media(min-width:600px){
+  body{background:radial-gradient(900px 600px at 50% 0%,#12151d 0%,#07080b 70%)}
+  .app{border:1px solid #1b1f28;border-radius:22px;box-shadow:0 30px 90px #000c;
+       height:min(880px,92vh)}
+}
+
+/* ---------- 顶栏 ---------- */
+.top{flex:none;display:flex;align-items:center;gap:9px;padding:16px 20px 12px}
+.back{
+  display:none;flex:none;width:30px;height:30px;margin:-4px 0 -4px -8px;padding:0;
+  border:0;background:none;color:#9aa3b4;border-radius:9px;cursor:pointer;
+  place-items:center;font-family:inherit;transition:.15s;
+}
+.back.show{display:grid}
+.back:hover{color:#e9ecef}
+.back:active{background:#171b24}
+.back svg{width:19px;height:19px}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:.5px}
+.logo i{width:9px;height:9px;border-radius:3px;background:#d8a657;
+        box-shadow:0 0 14px #d8a65788;display:block}
+.tag{margin-left:auto;font-size:11px;color:#7d8494;border:1px solid #242a36;
+     padding:3px 9px;border-radius:20px}
+
+/* ---------- 屏幕切换 ---------- */
+.screen{display:none;flex:1;min-height:0;flex-direction:column;padding:0 20px 20px}
+.screen.on{display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.screen.on>*{animation:rise .3s both}
+@media(prefers-reduced-motion:reduce){
+  .screen.on>*{animation:none}
+  .orbit{animation:none}
+}
+
+/* ============================================================
+   0. 封面 —— 环境 / 物体 两个入口
+   ============================================================ */
+#s-cover{position:relative;justify-content:flex-start;padding-bottom:64px}
+
+/* 背后一团很淡的金色辉光，不抢东西 */
+.glow{
+  position:absolute;left:50%;top:6%;width:460px;height:460px;margin-left:-230px;
+  background:radial-gradient(circle,#d8a6571f 0%,#d8a65708 40%,transparent 68%);
+  pointer-events:none;filter:blur(6px);
+}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.glow{animation:breathe 9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.glow{animation:none}}
+
+/* 右下角一个几乎看不见的线框立方体，压住空白 */
+.mark{
+  position:absolute;right:-52px;bottom:70px;width:238px;height:238px;
+  color:#5b6a86;opacity:.15;pointer-events:none;
+  mask-image:radial-gradient(75% 75% at 40% 40%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(75% 75% at 40% 40%,#000 0%,transparent 78%);
+}
+.mark svg{width:100%;height:100%}
+
+.cover-head{position:relative;margin-top:clamp(8px,6vh,58px)}
+.eyebrow{
+  font-size:10px;letter-spacing:.2em;color:#6b7385;font-weight:500;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.eyebrow::after{content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,#2a3140,transparent)}
+.cover-h1{
+  font-size:32px;line-height:1.22;margin:0 0 13px;font-weight:600;letter-spacing:.6px;
+}
+.cover-h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#f5e7c6,#d8a657 60%,#b8863b);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.cover-sub{color:#868e9e;font-size:13px;margin:0;letter-spacing:.2px}
+
+.modes{position:relative;display:flex;flex-direction:column;gap:12px;margin-top:40px}
+.mode{
+  position:relative;display:flex;align-items:center;gap:15px;width:100%;
+  text-align:left;font-family:inherit;cursor:pointer;
+  padding:19px 17px;border-radius:17px;
+  background:linear-gradient(180deg,#161b25,#0e1117);
+  border:1px solid #232936;
+  box-shadow:inset 0 1px 0 #ffffff0a, 0 10px 26px #0007;
+  transition:border-color .18s,transform .12s,box-shadow .18s;
+}
+.mode:active{transform:scale(.988)}
+@media(hover:hover){
+  .mode:hover{border-color:#4b4130;
+    box-shadow:inset 0 1px 0 #ffffff0d, 0 10px 30px #00000099, 0 0 0 1px #d8a6571f}
+}
+.m-ic{
+  flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;
+  color:#9aa3b4;
+  background:radial-gradient(70% 70% at 50% 25%,#2b323f,#12161d);
+  border:1px solid #2c3340;transition:.18s;
+}
+.m-ic svg{width:25px;height:25px}
+@media(hover:hover){.mode:hover .m-ic{color:#e8c179;border-color:#5a4a2e}}
+.m-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.m-t{font-size:16px;font-weight:600;letter-spacing:.4px}
+.m-d{font-size:11.5px;color:#79808f;letter-spacing:.3px}
+.m-go{flex:none;width:17px;height:17px;color:#4e5666;transition:.18s}
+@media(hover:hover){.mode:hover .m-go{color:#e8c179;transform:translateX(2px)}}
+
+.cover-foot{
+  position:absolute;left:20px;right:20px;bottom:16px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-size:10px;color:#3f4654;letter-spacing:.4px;
+}
+.cover-foot i{width:1px;height:9px;background:#2a3140;display:block}
+
+/* ---------- 拍摄 ---------- */
+h1{font-size:22px;line-height:1.35;margin:8px 0 6px;font-weight:600;letter-spacing:.2px}
+.sub{color:#8b93a3;font-size:13.5px;margin:0 0 18px}
+.guide{
+  position:relative;flex:1;min-height:220px;border-radius:18px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 20%,#1a1f2b 0%,#0c0e14 70%);
+  border:1px solid #1c212c;display:grid;place-items:center;margin-bottom:16px;
+}
+.guide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+             opacity:0;transition:opacity .35s}
+.guide.has-video video{opacity:.62}
+.guide.has-video .orbit,.guide.has-video .silh{display:none}
+.guide .corners{position:absolute;inset:26px;pointer-events:none}
+.guide .corners b{position:absolute;width:26px;height:26px;border:2px solid #d8a65799}
+.guide .corners b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.guide .corners b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.guide .corners b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.guide .corners b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.orbit{position:absolute;width:58%;aspect-ratio:1;border:1px dashed #3a4457;
+       border-radius:50%;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.silh{width:56%;aspect-ratio:1.35;border-radius:10px;
+      background:linear-gradient(160deg,#2a3140,#151922);border:1px solid #333b4a;
+      display:grid;place-items:center;font-size:11px;color:#4e5666}
+.gtext{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:12.5px;
+       color:#9aa3b4;pointer-events:none;padding:0 18px}
+.gtext b{color:#e9ecef;font-weight:500}
+
+.tips{display:flex;gap:8px;margin-bottom:18px}
+.tip{flex:1;background:#11141b;border:1px solid #1b1f28;border-radius:11px;padding:9px 8px;
+     text-align:center;font-size:11.5px;color:#8b93a3;line-height:1.4}
+.tip em{display:block;font-style:normal;font-size:15px;margin-bottom:2px}
+
+.actions{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.btn{width:100%;border:0;border-radius:13px;padding:15px;font-size:15.5px;font-weight:600;
+     font-family:inherit;cursor:pointer;transition:.15s}
+.btn.pri{background:#d8a657;color:#1a1206}
+.btn.pri:active{transform:scale(.985);filter:brightness(1.08)}
+.btn.ghost{background:#12151c;color:#c7cede;border:1px solid #232936}
+.btn.ghost:active{background:#171b24}
+.btn[disabled]{opacity:.45;cursor:default}
+
+.fileinfo{display:none;align-items:center;gap:10px;background:#10131a;border:1px solid #1d2330;
+          border-radius:12px;padding:11px 13px;font-size:13px;color:#aab2c2;margin-bottom:2px}
+.fileinfo.show{display:flex}
+.fileinfo .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9ecef}
+.fileinfo .x{color:#6f7789;cursor:pointer;padding:0 2px}
+
+/* ---------- 排队 / 处理 ---------- */
+.proc{display:flex;flex-direction:column;justify-content:center;flex:1;gap:22px;padding-top:6px}
+.queue{background:#10131a;border:1px solid #1b1f28;border-radius:16px;padding:16px 16px 14px}
+.qline{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#c7cede}
+.qdot{width:8px;height:8px;border-radius:50%;background:#d8a657;flex:none;
+      box-shadow:0 0 0 0 #d8a65766;animation:pulse 2s ease-out infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 #d8a65788}
+  70%{box-shadow:0 0 0 9px #d8a65700}
+  100%{box-shadow:0 0 0 0 #d8a65700}
+}
+.qelapsed{margin-left:auto;font-variant-numeric:tabular-nums;color:#7d8494;font-size:12.5px}
+.qeta{margin-top:9px;font-size:12.5px;color:#8b93a3}
+.qeta b{color:#e8c179;font-weight:600}
+
+.stages{display:flex;flex-direction:column;gap:10px;padding:0 4px}
+.st{display:flex;align-items:center;gap:11px;font-size:13px;color:#4e5666;transition:.2s}
+.st .ic{width:16px;height:16px;border-radius:50%;border:1.5px solid #2a3140;flex:none;
+        display:grid;place-items:center;font-size:10px}
+.st.run{color:#e9ecef}
+.st.run .ic{border-color:#d8a657;border-top-color:transparent;animation:spin .8s linear infinite}
+.st.done{color:#aab2c2}
+.st.done .ic{background:#1d3a2a;border-color:#2f6b47;color:#5fd08a}
+.st .ms{margin-left:auto;font-size:11.5px;color:#5f6778;font-variant-numeric:tabular-nums}
+.procnote{text-align:center;font-size:11.5px;color:#4e5666;margin-top:2px;line-height:1.5}
+.procnote b{color:#8b93a3;font-weight:500}
+
+/* 演示模式：不等队列，直接看结果。标签写清楚，不装成正常功能 */
+.skip{
+  width:auto;align-self:center;padding:10px 22px;font-size:12.5px;font-weight:500;
+  color:#8b93a3;background:transparent;border:1px dashed #2b3240;
+}
+.skip:hover{color:#c7cede;border-color:#3a4252}
+.skip:active{background:#141821}
+
+/* ---------- 结果 ---------- */
+.tabs{display:flex;gap:6px;margin:0 0 10px}
+.tab{flex:1;background:#0f1218;border:1px solid #1c212c;color:#7d8494;border-radius:10px;
+     padding:8px 0;font-size:12.5px;font-family:inherit;cursor:pointer;transition:.15s}
+.tab.on{background:#171b24;border-color:#3a4252;color:#e9ecef}
+
+.viewer{position:relative;flex:1 1 auto;min-height:200px;border-radius:16px;overflow:hidden;
+        background:radial-gradient(80% 70% at 50% 35%,#1a1f2b,#0a0c11 75%);border:1px solid #1c212c}
+model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent}
+.viewer #plan{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+              background:#fff;display:none}
+.viewer.plan #plan{display:block}
+.viewer.plan model-viewer,
+.viewer.plan .vmeta{display:none}
+.vmeta{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;
+       align-items:flex-start;gap:6px}
+.vmeta .name{font-size:13px;background:#0009;backdrop-filter:blur(6px);padding:5px 10px;
+             border-radius:8px}
+.okchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#7ee0a3;
+        background:#0f2a1c99;border:1px solid #1f4d33;padding:3px 9px;border-radius:20px;width:max-content}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px}
+.stat{background:#10131a;border:1px solid #1b1f28;border-radius:11px;padding:9px 12px}
+.stat span{display:block;font-size:11px;color:#7d8494;margin-bottom:2px}
+.stat b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.cmp{margin:8px 0 4px;background:#0e1117;border:1px solid #1b1f28;border-radius:11px;padding:10px 12px}
+.cmp-h{font-size:10.5px;color:#6b7280;margin-bottom:5px;letter-spacing:.03em}
+.cmp-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font-size:11.5px;padding:3px 0;border-bottom:1px solid #151922}
+.cmp-r:last-of-type{border-bottom:0}
+.cmp-r span{color:#8f96a3}
+.cmp-r b{font-weight:600;color:#cfd4dc;font-variant-numeric:tabular-nums}
+.cmp-f{font-size:10.5px;color:#4d5462;margin-top:6px;line-height:1.5}
+.rs-actions{margin-top:auto;display:flex;flex-direction:column;gap:9px;padding-top:12px}
+.row2{display:flex;gap:9px}
+.row2 .btn{flex:1;padding:13px;font-size:13.5px}
+.note{font-size:10.5px;color:#3f4654;text-align:center;margin-top:2px;line-height:1.5}
+
+/* 静止几秒后，界面淡出，只留模型 —— 录演示视频的收尾 */
+.panel{transition:opacity .7s ease}
+.app.idle .panel{opacity:.08}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <button class="back" id="back" aria-label="返回主页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 5-7 7 7 7"/>
+      </svg>
+    </button>
+    <div class="logo"><i></i>素材线</div>
+    <div class="tag">v0.3 内测</div>
+  </div>
+
+  <!-- ========== 0. 封面 ========== -->
+  <section class="screen" id="s-cover">
+    <div class="glow"></div>
+
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".5"
+           stroke-linejoin="round" stroke-linecap="round">
+        <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/>
+        <path d="m3 8 9 5 9-5M12 13v8"/>
+      </svg>
+    </div>
+
+    <div class="cover-head">
+      <div class="eyebrow">ASSET LINE</div>
+      <h1 class="cover-h1">把现实<br><em>变成素材</em></h1>
+      <p class="cover-sub">手机拍一段 · 出来就能拖进剪映和 Blender</p>
+    </div>
+
+    <div class="modes">
+      <button class="mode" data-mode="scene">
+        <span class="m-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+               stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/>
+            <path d="m3 8 9 5 9-5M12 13v8"/>
+          </svg>
+        </span>
+        <span class="m-txt">
+          <span class="m-t">环境重建</span>
+          <span class="m-d">房间 · 场地 · 店铺</span>
+        </span>
+        <svg class="m-go" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+      </button>
+
+      <button class="mode" data-mode="object">
+        <span class="m-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+               stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 2.5 20 12l-8 9.5L4 12l8-9.5Z"/>
+            <path d="M4 12h16"/>
+          </svg>
+        </span>
+        <span class="m-txt">
+          <span class="m-t">物体重建</span>
+          <span class="m-d">单品 · 手办 · 道具</span>
+        </span>
+        <svg class="m-go" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="cover-foot">
+      <span>本地演示</span><i></i><span>结果来自公开数据集实跑</span>
+    </div>
+  </section>
+
+  <!-- ========== 1. 拍 ========== -->
+  <section class="screen" id="s-capture">
+    <h1 id="h1cap">走一圈，<br>得到一个能直接用的场景</h1>
+    <p class="sub" id="subcap">场景模型 + 俯视平面图，一次拍完。</p>
+
+    <div class="guide" id="guide">
+      <video id="pv" muted playsinline loop></video>
+      <div class="orbit"></div>
+      <div class="silh" id="silh">房间</div>
+      <div class="corners"><b></b><b></b><b></b><b></b></div>
+      <div class="gtext" id="gtext">站在房间一角，<b>沿墙慢慢走一圈</b></div>
+    </div>
+
+    <div class="tips" id="tips"></div>
+
+    <div class="fileinfo" id="fileinfo">
+      <span class="nm" id="fname"></span>
+      <span id="fdur"></span>
+      <span class="x" id="fclear">✕</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn pri" id="pick">选择拍摄视频</button>
+      <input type="file" id="file" accept="video/*" hidden>
+    </div>
+  </section>
+
+  <!-- ========== 2. 算 ========== -->
+  <section class="screen" id="s-process">
+    <div class="proc">
+      <div class="queue">
+        <div class="qline">
+          <span class="qdot"></span>
+          <span id="qstate">已提交，正在排队</span>
+          <span class="qelapsed" id="qelapsed">00:00</span>
+        </div>
+        <div class="qeta">前面还有 <b id="qpos">2</b> 个任务 · 预计 <b id="qmin">18</b> 分钟</div>
+      </div>
+      <div class="stages" id="stages"></div>
+      <div class="procnote">重建在云端 <b>T4</b> 上完成，不用守着手机<br>关掉页面不影响，好了会通知你</div>
+      <button class="btn skip" id="skip">跳过等待（演示模式）</button>
+    </div>
+  </section>
+
+  <!-- ========== 3. 用 ========== -->
+  <section class="screen" id="s-result">
+    <div class="tabs panel" id="tabs">
+      <button class="tab on" data-view="model">3D 场景</button>
+      <button class="tab" data-view="plan">俯视平面图</button>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <model-viewer id="mv" camera-controls auto-rotate auto-rotate-delay="0"
+                    rotation-per-second="14deg" shadow-intensity="0.55"
+                    shadow-softness="1" exposure="1" interaction-prompt="none"
+                    environment-image="neutral" tone-mapping="neutral"
+                    camera-orbit="30deg 62deg auto" field-of-view="34deg"></model-viewer>
+      <img id="plan" src="assets/floorplan_clean.png" alt="俯视平面图">
+      <div class="vmeta">
+        <div class="name" id="vname">场景</div>
+        <div class="okchip" id="chip">✓ 已摆正 · 可直接使用</div>
+      </div>
+    </div>
+
+    <div class="stats panel" id="stats"></div>
+    <div class="cmp panel" id="cmp" style="display:none"></div>
+
+    <div class="rs-actions panel">
+      <div class="row2">
+        <button class="btn pri" id="export">导出场景（.glb）</button>
+        <button class="btn ghost" id="exportPlan">导出平面图</button>
+      </div>
+      <button class="btn ghost" id="again">再扫一个房间</button>
+      <div class="note">重建在云端完成 · 当前为演示版，后端尚未接入</div>
+    </div>
+  </section>
+</div>
+
+<script type="module" src="assets/model-viewer.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const REC = Q.get('rec') === '1';          // 录制模式：隐藏指针 + 键盘快捷跳转
+if (REC) document.body.classList.add('rec');
+
+/* ============================================================
+   两种模式 —— 改这里就能改文案、步骤、结果里的数字
+   ============================================================ */
+const MODES = {
+  scene: {
+    h1:      '走一圈，<br>得到一个能直接用的场景',
+    sub:     '场景模型 + 俯视平面图，一次拍完。',
+    silh:    '房间',
+    gtext:   '站在房间一角，<b>沿墙慢慢走一圈</b>',
+    tips:    [['☀','先开灯','别用闪光灯'],
+              ['↻','贴着墙走','一镜到底'],
+              ['▭','把门拍进来','用来标定尺度']],
+    eta:     18,
+    doneAt:  2,
+    stages:  [['抽取视频帧','12s'], ['关键帧筛选','8s'], ['位姿估计 · MASt3R-SLAM',null],
+              ['稠密点云重建',null], ['重力方向对齐',null], ['平面图栅格化',null],
+              ['泊松网格化 · 减面',null], ['顶点上色 · 打包',null]],
+    plan:    true,                                  // 有俯视平面图这一页
+    chip:    '✓ 已摆正 · 可直接使用',
+    name:    '实验室房间',
+    fov:     '34deg',
+    orbit:   '30deg 62deg auto',
+    stats:   [['面数','19.9 万'], ['覆盖范围','5.3 × 5.1'],
+              ['处理耗时','约 18 分钟'], ['交付物','.glb + 平面图']],
+    cmp:     [['公开数据集 TUM', '816 万点 · 连通块 99.5%'],
+              ['本人手机实拍',   '458 万点 · 连通块 76.0%']],
+    cmpFoot: '同一套链路，只换了输入。差异来自拍摄覆盖与走位闭环，不是算法。',
+    model:   'assets/room_yup.glb',
+    file:    'room.glb',
+    planImg: 'assets/floorplan_clean.png',
+    planFile:'floorplan.png',
+    exportLabel: '导出场景（.glb）',
+    again:   '再扫一个房间',
+  },
+  object: {
+    h1:      '绕一圈，<br>得到一个能直接摆进去的模型',
+    sub:     '去背景、减面、上色，拍完就是成品。',
+    silh:    '物体',
+    gtext:   '把物品放在<b>素色背景</b>上，绕着转一圈',
+    tips:    [['☀','顺光均匀','别出现过曝'],
+              ['◐','背景越素越好','省掉抠像这一步'],
+              ['↻','慢慢绕着转','一镜到底']],
+    eta:     8,
+    doneAt:  2,
+    stages:  [['抽取视频帧','9s'], ['关键帧筛选','6s'], ['位姿估计 · MASt3R-SLAM',null],
+              ['稠密点云重建',null], ['支撑面剔除',null], ['泊松网格化 · 平滑',null],
+              ['减面 · 顶点上色',null], ['打包 .glb',null]],
+    plan:    false,                                 // 物体没有平面图
+    chip:    '✓ 已去背景 · 可直接使用',
+    name:    '金属瓶',
+    fov:     '26deg',
+    orbit:   '26deg 70deg auto',
+    stats:   [['面数','4,510'], ['顶点数','2,549'],
+              ['处理耗时','约 8 分钟'], ['交付物','.glb + 贴图']],
+    model:   'assets/bottle.glb',
+    file:    'bottle.glb',
+    exportLabel: '导出模型（.glb）',
+    again:   '再拍一件',
+  },
+};
+let MODE = MODES.scene;
+
+/* ---------- 屏幕切换 ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  $('app').classList.remove('idle');
+  $('back').classList.toggle('show', id !== 's-cover');   // 封面不出返回键
+}
+
+/* 返回封面，可以换一个模式重新来 */
+function goHome(){
+  clearInterval(timer);
+  resetPick();
+  show('s-cover');
+}
+$('back').onclick = goHome;
+
+/* ---------- 应用模式：把封面选的东西铺到后面三屏 ---------- */
+function applyMode(key){
+  const m = MODES[key] || MODES.scene;
+  MODE = m;
+
+  $('h1cap').innerHTML  = m.h1;
+  $('subcap').textContent = m.sub;
+  $('silh').textContent = m.silh;
+  $('gtext').innerHTML  = m.gtext;
+  $('tips').innerHTML   = m.tips.map(([e,a,b]) =>
+      `<div class="tip"><em>${e}</em>${a}<br>${b}</div>`).join('');
+
+  $('qmin').textContent = m.eta;
+  $('qpos').textContent = m.eta > 10 ? 2 : 1;
+
+  $('tabs').style.display  = m.plan ? '' : 'none';
+  $('exportPlan').style.display = m.plan ? '' : 'none';
+  $('export').textContent  = m.exportLabel;
+  $('again').textContent   = m.again;
+  $('vname').textContent   = m.name;
+  $('chip').textContent    = m.chip;
+  $('stats').innerHTML     = m.stats.map(([k,v]) =>
+      `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('');
+
+  if (m.cmp){
+    $('cmp').style.display = '';
+    $('cmp').innerHTML = '<div class="cmp-h">两种输入 · 同一条链路</div>'
+      + m.cmp.map(([k,v]) => `<div class="cmp-r"><span>${k}</span><b>${v}</b></div>`).join('')
+      + `<div class="cmp-f">${m.cmpFoot}</div>`;
+  } else {
+    $('cmp').style.display = 'none';
+  }
+
+  $('mv').setAttribute('field-of-view', m.fov);
+  $('mv').setAttribute('camera-orbit', m.orbit);
+
+  if (m.plan) $('plan').src = m.planImg;
+  $('viewer').classList.remove('plan');
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('on', i === 0));
+}
+
+document.querySelectorAll('.mode').forEach(b => {
+  b.onclick = () => { applyMode(b.dataset.mode); show('s-capture'); resetPick(); };
+});
+
+/* ---------- 1. 拍 ---------- */
+let file = null, dur = 0;
+
+/* 如果 assets/ 里有 scan.mp4，第一屏就把你的实拍素材循环铺底 */
+$('pv').addEventListener('loadeddata', () => {
+  $('guide').classList.add('has-video');
+  $('pv').play().catch(()=>{});
+});
+$('pv').src = 'assets/scan.mp4';
+
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  file = f;
+  const url = URL.createObjectURL(f);
+  $('pv').src = url; $('pv').play().catch(()=>{});
+  $('guide').classList.add('has-video');
+  $('fname').textContent = f.name;
+  const v = document.createElement('video');
+  v.preload = 'metadata';
+  v.onloadedmetadata = () => { dur = v.duration || 20; ready(f.name); };
+  v.onerror = () => { dur = 20; ready(f.name); };
+  v.src = url;
+};
+
+$('fclear').onclick = () => resetPick();
+
+function resetPick(){
+  file = null; dur = 0; $('file').value = '';
+  $('pv').removeAttribute('src'); $('pv').load();
+  $('guide').classList.remove('has-video');
+  $('fileinfo').classList.remove('show');
+  $('pick').textContent = '选择拍摄视频';
+  $('pick').onclick = () => $('file').click();
+  $('gtext').innerHTML = MODE.gtext;
+}
+
+function ready(name){
+  $('fileinfo').classList.add('show');
+  $('fdur').textContent = (dur ? dur.toFixed(1) + 's' : '');
+  $('pick').textContent = '提交重建';
+  $('pick').onclick = submit;
+  $('gtext').innerHTML = '素材已就绪 · <b>点下面提交</b>';
+}
+
+/* ---------- 2. 算（排队语义，不假装秒出） ---------- */
+let timer = null, t0 = 0;
+
+function submit(){
+  show('s-process');
+  renderStages(MODE.doneAt);
+  t0 = Date.now();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('qelapsed').textContent =
+      String(Math.floor(s / 60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0');
+  }, 1000);
+}
+
+function renderStages(cur){
+  const box = $('stages');
+  box.innerHTML = '';
+  MODE.stages.forEach(([name, dur], i) => {
+    const d = document.createElement('div');
+    d.className = 'st' + (i < cur ? ' done' : i === cur ? ' run' : '');
+    d.innerHTML = '<span class="ic">' + (i < cur ? '✓' : '') + '</span>' +
+                  '<span>' + name + '</span>' +
+                  '<span class="ms">' + (i < cur ? (dur || '') : '') + '</span>';
+    box.appendChild(d);
+  });
+}
+
+/* ---------- 3. 用 ---------- */
+let idleTimer = null;
+
+function finish(){
+  clearInterval(timer);
+  show('s-result');
+
+  const mv = $('mv');
+  if(mv.getAttribute('src') !== MODE.model){
+    mv.addEventListener('error', () => {
+      if(mv.getAttribute('src') !== 'assets/bottle.glb') mv.setAttribute('src', 'assets/bottle.glb');
+    }, { once: true });
+    mv.setAttribute('src', MODE.model);
+  }
+  armIdle();
+}
+
+/* 模型 / 平面图 切换 */
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    $('viewer').classList.toggle('plan', t.dataset.view === 'plan');
+    armIdle();
+  };
+});
+
+/* 5 秒没人碰，界面淡出，只留画面 —— 录制视频就停在这儿 */
+function armIdle(){
+  clearTimeout(idleTimer);
+  $('app').classList.remove('idle');
+  idleTimer = setTimeout(() => $('app').classList.add('idle'), 5000);
+}
+document.addEventListener('pointermove', () => {
+  if($('s-result').classList.contains('on')) armIdle();
+});
+
+/* ---------- 导出 / 重来 ---------- */
+function dl(href, name){
+  const a = document.createElement('a');
+  a.href = href; a.download = name; a.click();
+}
+$('export').onclick = () => dl(MODE.model, MODE.file);
+$('exportPlan').onclick = () => dl(MODE.planImg, MODE.planFile);
+
+$('again').onclick = () => { resetPick(); show('s-capture'); };
+
+/* 演示模式：不等队列，直接进结果屏 */
+$('skip').onclick = () => finish();
+
+/* ---------- 调试 / 录制快捷入口 ---------- */
+applyMode(Q.get('mode') === 'object' ? 'object' : 'scene');
+
+const step = Q.get('step');
+if(step === 'result') finish();
+else if(step === 'process') submit();
+else if(step === 'capture') show('s-capture');
+else show('s-cover');
+
+if(Q.get('view') === 'plan' && MODE.plan){
+  const t = document.querySelector('.tab[data-view="plan"]');
+  if(t) t.click();
+}
+/* 调试用：?orient=...&orbit=... 临时覆盖相机 */
+if(Q.get('orient')) $('mv').setAttribute('orientation', Q.get('orient'));
+if(Q.get('orbit'))  $('mv').setAttribute('camera-orbit', Q.get('orbit'));
+if(Q.get('norot'))  $('mv').removeAttribute('auto-rotate');
+
+/* Esc 随时回封面（录屏时不方便点鼠标也能换模式） */
+addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('s-cover').classList.contains('on')) goHome();
+});
+
+if(REC){
+  addEventListener('keydown', e => {
+    if(e.key === 'n' || e.key === 'N') finish();            // 跳到结果屏
+    if(e.key === 'r' || e.key === 'R') goHome();            // 回到封面
+
+    if(e.key === 'p' || e.key === 'P'){                     // 切到平面图
+      const t = document.querySelector('.tab[data-view="plan"]');
+      if(t) t.click();
+    }
+  });
+}
+</script>
+</body>
+</html>
